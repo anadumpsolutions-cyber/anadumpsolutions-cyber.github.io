@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My First Web App</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Roboto,Helvetica,Arial;margin:0;padding:24px;background:#f6f8fb}
+    .card{max-width:720px;margin:20px auto;padding:18px;border-radius:12px;background:white;box-shadow:0 6px 18px rgba(20,30,50,.08)}
+    h1{margin:0 0 8px}
+    label{display:block;margin-top:12px;font-weight:600}
+    input, textarea, select{width:100%;padding:8px;margin-top:6px;border:1px solid #e3e7ee;border-radius:8px}
+    button{margin-top:12px;padding:10px 14px;border-radius:8px;border:0;background:#2563eb;color:white;font-weight:600;cursor:pointer}
+    ul{margin:12px 0 0;padding-left:20px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Simple Notes App (Live demo)</h1>
+    <p>Type a note, click Add — notes persist in your browser (no server).</p>
+
+    <label for="note">New note</label>
+    <textarea id="note" rows="3" placeholder="Write something..."></textarea>
+    <button id="addBtn">Add note</button>
+
+    <h3>Saved notes</h3>
+    <ul id="notesList"></ul>
+
+    <small style="display:block;margin-top:12px;color:#666">
+      This is a starter static app. If you want saved server storage, I can show how to connect to a free backend.
+    </small>
+  </div>
+
+<script>
+  // Simple notes saved to browser localStorage
+  const notesKey = 'myapp_notes_v1';
+  const addBtn = document.getElementById('addBtn');
+  const noteInput = document.getElementById('note');
+  const notesList = document.getElementById('notesList');
+
+  function loadNotes(){
+    const raw = localStorage.getItem(notesKey);
+    return raw ? JSON.parse(raw) : [];
+  }
+  function saveNotes(arr){ localStorage.setItem(notesKey, JSON.stringify(arr)); }
+  function render(){
+    const notes = loadNotes();
+    notesList.innerHTML = notes.map((n, i) => 
+      `<li data-i="${i}">${escapeHtml(n)} <button data-i="${i}" class="del">Delete</button></li>`
+    ).join('');
+  }
+  function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+
+  addBtn.addEventListener('click', () => {
+    const text = noteInput.value.trim();
+    if(!text) return alert('Type a note first');
+    const notes = loadNotes();
+    notes.unshift(text);
+    saveNotes(notes);
+    noteInput.value = '';
+    render();
+  });
+
+  notesList.addEventListener('click', e => {
+    if(e.target.classList.contains('del')){
+      const i = Number(e.target.dataset.i);
+      const notes = loadNotes();
+      notes.splice(i,1);
+      saveNotes(notes);
+      render();
+    }
+  });
+
+  render();
+</script>
+</body>
+</html>
